@@ -8,6 +8,7 @@
 ^outcome\.Rmd$
 ^raw_demo\.csv$
 ^skill\.md$
+^inst/skills(/|$)
 ^test_demo\.R$
 ^tests$
 ^tests/

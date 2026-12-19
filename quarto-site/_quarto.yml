@@ -15,9 +15,6 @@ project:
     - 09-machine-learning.qmd
     - 10-visualization.qmd
     - bioinformatics-omics.qmd
-    - 11-ukbanalytica-skills.qmd
-    - 12-skill-creator.qmd
-    - 13-ukb-research-skill.qmd
     - 14-gwas-phewas.qmd
     - 15-primary-care-gp.qmd
     - 16-prs.qmd
@@ -73,14 +70,6 @@ website:
             href: 14-gwas-phewas.qmd
           - text: "Polygenic risk scores"
             href: 16-prs.qmd
-      - text: "Skills"
-        menu:
-          - text: "UKBAnalytica Skills"
-            href: 11-ukbanalytica-skills.qmd
-          - text: "Skill Creator"
-            href: 12-skill-creator.qmd
-          - text: "UKB Research Skill"
-            href: 13-ukb-research-skill.qmd
       - text: "Visualization"
         href: 10-visualization.qmd
       - text: "Case study"
@@ -114,11 +103,6 @@ website:
           - bioinformatics-omics.qmd
           - 14-gwas-phewas.qmd
           - 16-prs.qmd
-      - section: "AI Agent Skills"
-        contents:
-          - 11-ukbanalytica-skills.qmd
-          - 12-skill-creator.qmd
-          - 13-ukb-research-skill.qmd
       - section: "Case study"
         contents:
           - case-study.qmd

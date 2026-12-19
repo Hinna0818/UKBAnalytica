@@ -49,3 +49,6 @@ out_test/data/outcome_test.rda
 out_test/
 data/outcome_test.rda
 data-raw/
+/inst/skills/
+/quarto-site/*skill*.qmd
+/docs/*skill*.html

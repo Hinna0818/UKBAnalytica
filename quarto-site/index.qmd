@@ -118,12 +118,9 @@ analysis_dt <- build_survival_dataset(
 ```
 
 ::: {.callout-important title="Privacy boundary"}
-UKBAnalytica documentation and skills are designed for RAP-based analysis.
-Participant-level UK Biobank data should remain inside approved RAP project
-storage. For AI-assisted scripting, users should describe the dataframe schema
-and intended analysis only; synthetic toy data can be used for interface tests,
-while real analyses are run by the user inside RAP. Only aggregate outputs or
-non-identifying rendered figures should be shared for interpretation.
+Run analyses of UK Biobank participant data inside your approved RAP project.
+Keep individual records, identifiers and row-level predictions in RAP-controlled
+storage. Use synthetic data to test the examples.
 :::
 
 ## About
