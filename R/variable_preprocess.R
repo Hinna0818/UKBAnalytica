@@ -79,6 +79,11 @@ NULL
     ),
     
     # Socioeconomic
+    tdi = list(
+      field_id = 22189,
+      ukb_col = "p22189",
+      description = "Townsend deprivation index at recruitment (falls back to p189 if p22189 is absent)"
+    ),
     education = list(
       field_id = 6138,
       ukb_col = "p6138_i0",
@@ -155,6 +160,10 @@ NULL
 #' Preprocess UKB baseline variables
 #' @description A unified function to preprocess UKB baseline characteristics with automatic
 #' field mapping and standardized transformations.
+#' For `tdi` (also accepted as `TDI`), use p22189 if present, otherwise
+#' p189. The requested spelling determines the output name. To select a
+#' different column, supply `custom_mapping = list(tdi = list(ukb_col = "p189"))`.
+#' TDI bypasses `invalid_codes` because negative scores are valid.
 #' @param df A data.table or data.frame containing UKB data from rap platform export.
 #' @param variables Character vector of variable names to process. 
 #'   Use `get_variable_info()` to see available variables.
@@ -167,6 +176,10 @@ NULL
 #' @param invalid_codes Numeric vector of UKB codes to treat as missing.
 #'   Default: c(-1, -3) which are "Prefer not to answer" and "Do not know"
 #' @return A data.table with original data plus processed variable columns
+#' @examples
+#' d <- data.frame(p22189 = c(-1, -3, NA), p189 = c(-1.002, -3.001, 0.5))
+#' preprocess_baseline(d, "tdi")
+#' preprocess_baseline(d, "tdi", custom_mapping = list(tdi = list(ukb_col = "p189")))
 #' @export
 preprocess_baseline <- function(df, 
                                 variables,
@@ -188,6 +201,10 @@ preprocess_baseline <- function(df,
   
   # Merge default and custom mappings
   mapping <- .get_variable_mapping()
+  if (!"p22189" %in% names(df) && "p189" %in% names(df)) {
+    mapping$tdi$ukb_col <- "p189"
+  }
+  mapping$TDI <- mapping$tdi
   if (!is.null(custom_mapping)) {
     if (!is.list(custom_mapping)) {
       stop("custom_mapping must be a named list")
@@ -214,7 +231,15 @@ preprocess_baseline <- function(df,
   # Process each variable
   for (var in variables) {
     var_info <- mapping[[var]]
+    if (var %in% c("tdi", "TDI") && var %in% names(custom_mapping)) {
+      var_info <- custom_mapping[[var]]
+    }
     ukb_col <- var_info$ukb_col
+    if (var %in% c("tdi", "TDI") &&
+        (!is.character(ukb_col) || length(ukb_col) != 1L ||
+         is.na(ukb_col) || !ukb_col %in% names(result_df))) {
+      stop("For TDI, provide p22189 or p189, or map an existing column via custom_mapping.", call. = FALSE)
+    }
     
     # Check if column exists
     if (!ukb_col %in% names(result_df)) {
@@ -277,6 +302,8 @@ preprocess_baseline <- function(df,
     
     # Socioeconomic
     education = .process_education,
+    tdi = .process_tdi,
+    TDI = .process_tdi,
     income = .process_income
   )
   
@@ -290,6 +317,13 @@ preprocess_baseline <- function(df,
   x <- as.integer(x)
   x[x %in% invalid_codes] <- NA
   factor(x, levels = c(0, 1), labels = c("Female", "Male"))
+}
+
+#' @keywords internal
+.process_tdi <- function(x, invalid_codes) {
+  # 负值是有效的地区贫困指数，因子应按标签而非内部编号转换。
+  if (is.factor(x)) x <- as.character(x)
+  as.numeric(x)
 }
 
 #' @keywords internal
@@ -713,7 +747,7 @@ get_variable_info <- function(category = "all") {
     demographics = c("sex", "age", "ethnicity"),
     anthropometrics = c("bmi", "height", "weight"),
     lifestyle = c("smoking", "drinking", "sleep_duration", "exercise_intensity"),
-    socioeconomic = c("education", "income"),
+    socioeconomic = c("education", "income", "tdi"),
     blood_pressure = c("sbp_auto_1", "sbp_auto_2", "dbp_auto_1", "dbp_auto_2",
                        "sbp_manual_1", "sbp_manual_2", "dbp_manual_1", "dbp_manual_2"),
     medications = c("medication_male", "medication_female"),

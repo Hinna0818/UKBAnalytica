@@ -37,4 +37,13 @@ A data.table with original data plus processed variable columns
 \description{
 A unified function to preprocess UKB baseline characteristics with automatic
 field mapping and standardized transformations.
+For \code{tdi} (also accepted as \code{TDI}), use p22189 if present, otherwise
+p189. The requested spelling determines the output name. To select a
+different column, supply \code{custom_mapping = list(tdi = list(ukb_col = "p189"))}.
+TDI bypasses \code{invalid_codes} because negative scores are valid.
+}
+\examples{
+d <- data.frame(p22189 = c(-1, -3, NA), p189 = c(-1.002, -3.001, 0.5))
+preprocess_baseline(d, "tdi")
+preprocess_baseline(d, "tdi", custom_mapping = list(tdi = list(ukb_col = "p189")))
 }

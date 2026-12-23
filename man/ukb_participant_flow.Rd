@@ -34,6 +34,12 @@ each step.}
 \value{
 A data.frame with class \code{ukb_participant_flow}. The kept row index is
 stored in \code{attr(result, "kept_index")}.
+For each consecutive block of character rules, \code{n_missing_original} and
+\code{pct_missing_original} count participants missing any specified variable
+relative to those entering the block (percentage on a 0-100 scale).
+Other rows have missing values for both columns. An empty block population
+gives a count of zero and an undefined percentage. \code{n_removed} always
+counts only newly excluded participants.
 }
 \description{
 Apply sequential inclusion or exclusion rules and record the number of

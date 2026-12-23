@@ -20,6 +20,12 @@
 #'
 #' @return A data.frame with class `ukb_participant_flow`. The kept row index is
 #'   stored in `attr(result, "kept_index")`.
+#'   For each consecutive block of character rules, `n_missing_original` and
+#'   `pct_missing_original` count participants missing any specified variable
+#'   relative to those entering the block (percentage on a 0-100 scale).
+#'   Other rows have missing values for both columns. An empty block population
+#'   gives a count of zero and an undefined percentage. `n_removed` always
+#'   counts only newly excluded participants.
 #' @export
 #'
 #' @examples
@@ -75,13 +81,34 @@ ukb_participant_flow <- function(data,
     events_removed = 0L
   ))
 
+  missing_n <- rep(NA_integer_, length(steps) + 1L)
+  missing_pct <- rep(NA_real_, length(steps) + 1L)
+  block_start <- NULL
   for (i in seq_along(steps)) {
     label <- names(steps)[[i]]
     rule <- steps[[i]]
     before <- keep
     n_before <- sum(before)
-    current_data <- data[before, , drop = FALSE]
-    rule_keep <- .ukb_eval_flow_rule(rule, current_data, data, before)
+    if (is.character(rule)) {
+      # Keep the original denominator across consecutive complete-case steps.
+      if (is.null(block_start)) block_start <- before
+      missing_vars <- setdiff(rule, names(data))
+      if (!length(rule) || length(missing_vars)) {
+        stop("Complete-case flow variable(s) not found: ",
+             paste(missing_vars, collapse = ", "), call. = FALSE)
+      }
+      complete <- do.call(complete.cases, lapply(rule, function(col) data[[col]]))
+      missing_n[i + 1L] <- sum(block_start & !complete)
+      denominator <- sum(block_start)
+      if (denominator > 0L) {
+        missing_pct[i + 1L] <- 100 * missing_n[i + 1L] / denominator
+      }
+      rule_keep <- complete[before]
+    } else {
+      block_start <- NULL
+      current_data <- data[before, , drop = FALSE]
+      rule_keep <- .ukb_eval_flow_rule(rule, current_data, data, before)
+    }
     rule_keep[is.na(rule_keep)] <- FALSE
 
     after <- rep(FALSE, n_total)
@@ -107,6 +134,8 @@ ukb_participant_flow <- function(data,
   out$retained_from_previous <- ifelse(out$n_before > 0, out$n_after / out$n_before, NA_real_)
   out$retained_from_initial <- if (n_total > 0) out$n_after / n_total else NA_real_
   out$event_rate_after <- ifelse(out$n_after > 0, out$events_after / out$n_after, NA_real_)
+  out$n_missing_original <- missing_n
+  out$pct_missing_original <- missing_pct
   attr(out, "kept_index") <- keep
   class(out) <- c("ukb_participant_flow", class(out))
   out
@@ -220,16 +249,6 @@ plot_participant_flow <- function(flow,
     } else {
       out <- rule
     }
-  } else if (is.character(rule)) {
-    missing_vars <- setdiff(rule, names(current_data))
-    if (length(missing_vars) > 0) {
-      stop(
-        "Complete-case flow variable(s) not found: ",
-        paste(missing_vars, collapse = ", "),
-        call. = FALSE
-      )
-    }
-    out <- complete.cases(current_data[, rule, drop = FALSE])
   } else {
     stop("Unsupported flow rule type.", call. = FALSE)
   }
