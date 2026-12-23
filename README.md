@@ -9,9 +9,8 @@
 
 <img src="man/figures/logo.png" align="right" height="139" alt="UKBAnalytica logo" />
 
-**UKBAnalytica** is a high-performance R package for working with UK Biobank
-Research Analysis Platform (RAP) data inside approved RAP projects. It focuses on standardized
-phenotyping, survival-ready datasets, scalable preprocessing, and downstream analysis.
+**UKBAnalytica** is an integrated and user-friendly R package for working with UK Biobank
+Research Analysis Platform (RAP) data inside approved RAP projects. It mainly focuses on standardized phenotyping, building up survival datasets, and  miscellaneous downstream epidemiology and omics analysis.
 
 **Attention**
 The package **does not ship UK Biobank participant-level source records**; examples
